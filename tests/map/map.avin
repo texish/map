@@ -4,7 +4,7 @@ module map
 // and 200 wide, unless it says otherwise.
 import avin.math
 import avin.io.IoError
-import texish.assets.{Asset, AssetKind, AssetSource, DataFile, DirectoryAssets, MemoryAssets}
+import texish.assets.{Asset, AssetKind, AssetSource, DataFile, MemoryAssets}
 import texish.layout.{Color, PictureOp}
 
 import texish.testing.{
@@ -16,6 +16,7 @@ import texish.testing.{
   diagram,
   diagramsOf,
   Label,
+  PackageFiles,
   only,
   Point as Spot,
   refuses,
@@ -269,7 +270,7 @@ private val geographies = {
 private object Geographies: AssetSource
   override find(kind: AssetKind, name: string, from: Vector[string]) -> Result[Asset, IoError] =
     if kind is DataFile then MemoryAssets(geographies).find(kind, name, from)
-    else DirectoryAssets(installed = ["."]).find(kind, name, from)
+    else PackageFiles().find(kind, name, from)
 
 private fromFiles(commands: string, options: string = "width:200") -> Run =
   attempted(s"\\use{map}\\drawmap $window $options {$commands}", assets = Geographies)
