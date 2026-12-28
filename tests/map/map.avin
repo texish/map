@@ -1,13 +1,27 @@
-module tests.packages.diagrams
+module map
 
 // The `map` package: its window and its size, and where what is on it stands. A map here is of 10 degrees of longitude
 // and 200 wide, unless it says otherwise.
 import avin.math
 import avin.io.IoError
-import tests.engine.assertNear
-import tests.typeset.Run
 import texish.assets.{Asset, AssetKind, AssetSource, DataFile, DirectoryAssets, MemoryAssets}
 import texish.layout.{Color, PictureOp}
+
+import texish.testing.{
+  assertAt,
+  assertNear,
+  attempt as attempted,
+  close,
+  Diagram,
+  diagram,
+  diagramsOf,
+  Label,
+  only,
+  Point as Spot,
+  refuses,
+  Run,
+  tone,
+}
 
 private val window = "west:0 south:40 east:10 north:46"
 

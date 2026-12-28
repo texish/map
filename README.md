@@ -6,6 +6,12 @@ The package `map` draws maps of a part of the earth, by longitude and latitude.
 \use{map}
 ```
 
+It comes with texish. A project with a manifest names it, with the version that it is set with:
+
+```sh
+texish add map
+```
+
 ## Example
 
 ```texish
@@ -56,7 +62,7 @@ What is written first lies underneath. So land comes first, then lakes, rivers a
 ```
 
 Each draws a file of GeoJSON, the format in which maps are given on the web. Natural Earth (naturalearthdata.com) has the
-whole earth in three scales, free for every use. A file is looked for beside the document. In a [project](../projects.md#naming-files) its name is a path from the root. It may have far more than the map
+whole earth in three scales, free for every use. A file is looked for beside the document. In a [project](https://github.com/texish/texish/blob/v0.0.4/docs/reference/projects.md#naming-files) its name is a path from the root. It may have far more than the map
 shows: what is outside the window is cut off, and what is finer than a printer can show is left out.
 
 | Command | What it draws | Options |
