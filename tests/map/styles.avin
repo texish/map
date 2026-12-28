@@ -1,0 +1,47 @@
+module map
+
+// The styles and settings of the package: each changes what it names, and the rest of the drawing stays.
+import texish.layout.{Anchor, Color}
+
+import texish.testing.{catalogueDiagram as drawing, letteringOf as wordsOf, Sample}
+
+private val atlas = Sample(
+  raw"\use{map}",
+  raw"\drawmap west:33 south:31 east:36 north:33 {\place{35.2 31.8}{Jerusalem}\maplabel{35 32.5}{Galilee}\mapwater{34 32}{Sea}\scalebar\northarrow}",
+  [],
+)
+
+@test("the name of a water is in the italics of the labels")
+waterItalics()
+  assertEq(wordsOf(atlas.with("")).find(_.text == "Sea").get.files, ["lmroman10-italic.otf"])
+  val named = wordsOf(atlas.with(raw"\def maplabelstyle {\font ebgaramond 9 regular}"))
+  assertEq(named.find(_.text == "Sea").get.files, ["EBGaramond-Italic.ttf"])
+
+@test("land is the colour of a region that is given none")
+regionColor()
+  val made = drawing(raw"\use{map}\set maplandfill {#ff0000}\drawmap west:33 south:31 east:36 north:33 {\region{34 32 35 32 35 31.5}}")
+  assertEq(made.fills.last, Color(1.0, 0.0, 0.0, 1.0))
+
+@test("the words on a map stand by the anchor they are given")
+mapAnchors()
+  for (side, anchor) in [
+    ("above", Anchor.Above),
+    ("left", Anchor.Left),
+    ("below-right", Anchor.BelowRight),
+    ("center", Anchor.Center),
+  ]
+    val made = drawing(raw"\use{map}\drawmap west:33 south:31 east:36 north:33 {"
+      + s"\\mapwater anchor:$side {34 32}{Sea}\\maplabel anchor:$side {35 32}{Land}}")
+    assertEq(made.label("Sea").anchor, anchor, side)
+    assertEq(made.label("Land").anchor, anchor, side)
+
+@test("what is drawn after a region of a map is solid")
+regionOpacity()
+  val made = drawing(raw"\use{map}\drawmap west:33 south:31 east:36 north:33 {\region fill:red {34 32 35 32 35 31.5}\marker color:black {34 32}\place{35 32}{A}}")
+  assertEq(made.fills.map(_.alpha), [1.0, 0.45, 1.0, 1.0])
+
+@test("the scale bar of a map has a space before its unit")
+unitOfScale()
+  val made =
+    drawing(raw"\use{map}\drawmap west:33 south:31 east:36 north:33 {\scalebar\northarrow}")
+  assertEq(made.texts, ["50 km", "N"])
