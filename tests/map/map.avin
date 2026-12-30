@@ -24,16 +24,16 @@ import texish.testing.{
   tone,
 }
 
-private val window = "west:0 south:40 east:10 north:46"
+private val window = "west=0, south=40, east=10, north=46"
 
-private placed(commands: string, options: string = "width:200") -> Diagram =
-  diagram(s"\\use{map}\\drawmap $window $options {$commands}")
+private placed(commands: string, options: string = "width=200") -> Diagram =
+  diagram(s"\\usepackage{map}\\drawmap[$window, $options]{$commands}")
 
-private mapWarnings(commands: string, options: string = "width:200") -> Vector[string] =
-  attempted(s"\\use{map}\\drawmap $window $options {$commands}").warnings
+private mapWarnings(commands: string, options: string = "width=200") -> Vector[string] =
+  attempted(s"\\usepackage{map}\\drawmap[$window, $options]{$commands}").warnings
 
 private refusesOn(commands: string, message: string) =
-  refuses(s"\\use{map}\\drawmap $window width:200 {$commands}", message)
+  refuses(s"\\usepackage{map}\\drawmap[$window, width=200]{$commands}", message)
 
 // How far a latitude is from the equator, in degrees of longitude.
 private stretched(lat: real) -> real =
@@ -52,33 +52,33 @@ mapSize()
   val made = placed("")
   assertNear(made.box.width, 200.0, 0.001)
   assertNear(made.box.height, heightOf(46.0), 0.001)
-  val high = placed("", "height:100")
+  val high = placed("", "height=100")
   assertNear(high.box.height, 100.0, 0.001)
   assertNear(high.box.width, 200.0 * 100.0 / heightOf(46.0), 0.001)
-  val both = placed("", "width:200 height:100")
+  val both = placed("", "width=200, height=100")
   assertNear(both.box.height, 100.0, 0.001)
 
 @test("a map with no size of its own is as wide as the text, and no higher than mapheight")
 mapOwnSize()
-  val wide = diagram(s"\\use{map}\\hsize = 300pt\\drawmap $window {}")
+  val wide = diagram(s"\\usepackage{map}\\hsize = 300pt\\drawmap[$window]{}")
   assertNear(wide.box.width, 300.0, 0.001)
-  val low = diagram(s"\\use{map}\\hsize = 300pt\\set mapheight {90}\\drawmap $window {}")
+  val low = diagram(s"\\usepackage{map}\\hsize = 300pt\\set mapheight {90}\\drawmap[$window]{}")
   assertNear(low.box.height, 90.0, 0.001)
 
-@test("scale: makes a map larger or smaller with its words, or its words alone where it is as wide as it is told")
+@test("scale makes a map larger or smaller with its words, or its words alone where it is as wide as it is told")
 mapScale()
   wide(options: string) -> string =
     attempted(
-      s"\\use{map}\\setbox b \\hbox{\\drawmap $window $options {}}\\set wide {\\wd b}"
+      s"\\usepackage{map}\\setbox b \\hbox{\\drawmap[$window, $options]{}}\\set wide {\\wd b}"
     ).sound.value("wide").toString
-  assertEq(wide("width:200"), "200pt")
-  assertEq(wide("width:200 scale:0.5"), "200pt")
-  val (half, whole) = (wide("scale:0.5"), wide("scale:1"))
+  assertEq(wide("width=200"), "200pt")
+  assertEq(wide("width=200, scale=0.5"), "200pt")
+  val (half, whole) = (wide("scale=0.5"), wide("scale=1"))
   assertNear(half.stripSuffix("pt").toReal, whole.stripSuffix("pt").toReal / 2.0, 0.001)
 
 @test("a map wider than the line is warned of")
 tooWideMap()
-  val found = attempted(s"\\use{map}\\hsize = 300pt\\drawmap $window width:320 {}\\par").warnings
+  val found = attempted(s"\\usepackage{map}\\hsize = 300pt\\drawmap[$window, width=320]{}\\par").warnings
   assertEq(found.length, 1, found.toString)
   assert(found(0) contains "a picture 320.00pt wide does not fit the 300.00pt measure", found(0))
   assertEq(mapWarnings(""), [])
@@ -108,16 +108,16 @@ private wayTo(command: string) -> (real, real, Label)
 @test("the name of a place is on the side of its dot that is asked for, 0.3em from it")
 sideOfPlace()
   val away = 1.5 + 3.0
-  val (right, level, label) = wayTo(raw"\place side:right {5 43}{Ur}")
+  val (right, level, label) = wayTo(raw"\place[side=right]{5 43}{Ur}")
   val half = label.box.width / 2.0
   assertNear(right, away + half, 0.001)
-  val (left, sameLevel, _) = wayTo(raw"\place side:left {5 43}{Ur}")
+  val (left, sameLevel, _) = wayTo(raw"\place[side=left]{5 43}{Ur}")
   assertNear(left, 0.0 - away - half, 0.001)
   assertNear(sameLevel, level, 0.001)
-  val (above, over, _) = wayTo(raw"\place side:above {5 43}{Ur}")
+  val (above, over, _) = wayTo(raw"\place[side=above]{5 43}{Ur}")
   assertNear(above, 0.0, 0.001)
   assertNear(over, away, 0.001)
-  val (below, under, _) = wayTo(raw"\place side:below {5 43}{Ur}")
+  val (below, under, _) = wayTo(raw"\place[side=below]{5 43}{Ur}")
   assertNear(below, 0.0, 0.001)
   assert(under < 0.0 - away)
 
@@ -129,16 +129,16 @@ sideByItself()
 @test("a side, an anchor or a line that there is not is an error that names those there are")
 noSuchWord()
   refusesOn(
-    raw"\place side:west {5 43}{Ur}",
+    raw"\place[side=west]{5 43}{Ur}",
     raw"\place: there is no side 'west'; there are above, below, left, right",
   )
   refusesOn(
-    raw"\maplabel anchor:north {5 43}{Ur}",
+    raw"\maplabel[anchor=north]{5 43}{Ur}",
     raw"\maplabel: there is no anchor 'north'; there are center, above, below, left, right, above-left, above-right, below-left, below-right",
   )
-  refusesOn(raw"\mapwater anchor:north {5 43}{Ur}", raw"\mapwater: there is no anchor 'north'")
+  refusesOn(raw"\mapwater[anchor=north]{5 43}{Ur}", raw"\mapwater: there is no anchor 'north'")
   refusesOn(
-    raw"\route line:wavy {5 43 6 44}",
+    raw"\route[line=wavy]{5 43 6 44}",
     raw"\route: there is no line 'wavy'; there are solid, dashed, dotted",
   )
 
@@ -162,9 +162,9 @@ badPlaces()
 
 @test("a line without thickness is an error")
 noThickness()
-  refusesOn(raw"\route rule:0 {2 41 5 43}", raw"\route: rule: is more than 0, not 0")
-  refusesOn(raw"\route rule:0pt {2 41 5 43}", raw"\route: rule: is more than 0, not 0")
-  refusesOn(raw"\route rule:-1pt {2 41 5 43}", raw"\route: rule: is more than 0, not -1")
+  refusesOn(raw"\route[rule=0]{2 41 5 43}", raw"\route: rule is more than 0, not 0")
+  refusesOn(raw"\route[rule=0pt]{2 41 5 43}", raw"\route: rule is more than 0, not 0")
+  refusesOn(raw"\route[rule=-1pt]{2 41 5 43}", raw"\route: rule is more than 0, not -1")
 
 @test("a place outside the window is warned of by its name")
 outside()
@@ -180,48 +180,48 @@ outside()
 
 @test("the window needs four numbers, the lower of each two first")
 badWindow()
-  tried(options: string, message: string) = refuses(s"\\use{map}\\drawmap $options {}", message)
-  tried("west:0 south:40 east:10", raw"\drawmap: there is no north:, and the window needs all four")
-  tried("west:a south:40 east:10 north:46", raw"\drawmap: west: is a number of degrees, not 'a'")
-  tried("west:10 south:40 east:0 north:46", raw"\drawmap: west:10 is not less than east:0")
-  tried("west:0 south:46 east:10 north:40", raw"\drawmap: south:46 is not less than north:40")
+  tried(options: string, message: string) = refuses(s"\\usepackage{map}\\drawmap[$options]{}", message)
+  tried("west=0, south=40, east=10", raw"\drawmap: there is no north, and the window needs all four")
+  tried("west=a, south=40, east=10, north=46", raw"\drawmap: west is a number of degrees, not 'a'")
+  tried("west=10, south=40, east=0, north=46", raw"\drawmap: west=10 is not less than east=0")
+  tried("west=0, south=46, east=10, north=40", raw"\drawmap: south=46 is not less than north=40")
   tried(
-    "west:0 south:40 east:10 north:90",
-    raw"\drawmap: north:90 is too far; it is from -85 to 85",
+    "west=0, south=40, east=10, north=90",
+    raw"\drawmap: north=90 is too far; it is from -85 to 85",
   )
-  tried(window + " scale:0", raw"\drawmap: scale: is more than 0, not 0")
-  tried(window + " width:0", raw"\drawmap: width: is more than 0, not 0")
-  tried(window + " height:-5", raw"\drawmap: height: is more than 0, not -5")
+  tried(window + ", scale=0", raw"\drawmap: scale is more than 0, not 0")
+  tried(window + ", width=0", raw"\drawmap: width is more than 0, not 0")
+  tried(window + ", height=-5", raw"\drawmap: height is more than 0, not -5")
 
-@test("mapsea is on or off, and off leaves the ground of a map empty")
+@test("mapsea is true or false, and false leaves the ground of a map empty")
 seaSetting()
   assertEq(placed("").shapes.length, 1)
-  assertEq(diagram(s"\\use{map}\\set mapsea {off}\\drawmap $window {}").shapes.length, 0)
-  refuses(s"\\use{map}\\set mapsea {no}\\drawmap $window {}", "mapsea is on or off, not 'no'")
+  assertEq(diagram(s"\\usepackage{map}\\set mapsea {false}\\drawmap[$window]{}").shapes.length, 0)
+  refuses(s"\\usepackage{map}\\set mapsea {no}\\drawmap[$window]{}", "mapsea is true or false, not 'no'")
 
 @test("a route has the colour, the thickness and the kind of line that it is given")
 routeOptions()
-  val made = placed(raw"\route color:navy line:dashed {2 41 5 43}")
+  val made = placed(raw"\route[color=navy, line=dashed]{2 41 5 43}")
   assertEq(made.strokes, [tone("navy")])
   assert(made.dashes)
   assert(not placed(raw"\route{2 41 5 43}").dashes)
   widths(command: string) -> Vector[real] = placed(command).ops flatMap match
     PictureOp.SetLineWidth(w) -> Some(w)
     _ -> None
-  assert(widths(raw"\route rule:3pt {2 41 5 43}") contains 3.0)
+  assert(widths(raw"\route[rule=3pt]{2 41 5 43}") contains 3.0)
   assert(widths(raw"\route{2 41 5 43}") contains 1.4)
 
 @test("the graticule has a line at every whole multiple of its step, and about five where it is given none")
 graticuleSteps()
-  val made = placed(raw"\graticule step:2").segments
+  val made = placed(raw"\graticule[step=2]").segments
   val (upright, level) = made.partition((from, to) -> close(from.0, to.0))
   assertEq(upright.map(_.0.0 / degree).map(x -> math.round(x)), [0, 2, 4, 6, 8, 10])
   for ((from, _), lat) in level.zip([40.0, 42.0, 44.0, 46.0])
     assertNear(from.1, heightOf(lat), 0.001)
   assertEq(level.length, 4)
   assertEq(placed(raw"\graticule").segments, made)
-  refusesOn(raw"\graticule step:0", raw"\graticule: step: is more than 0, not 0")
-  refusesOn(raw"\graticule step:0.01", raw"\graticule: a step of 0.01 makes more than 200 lines")
+  refusesOn(raw"\graticule[step=0]", raw"\graticule: step is more than 0, not 0")
+  refusesOn(raw"\graticule[step=0.01]", raw"\graticule: a step of 0.01 makes more than 200 lines")
 
 @test("the scale bar is as long as its kilometres are at the middle of the map")
 scaleBar()
@@ -229,16 +229,16 @@ scaleBar()
   long(command: string) -> real =
     val (low, high) = boxOf(placed(command).shapes.filter(_.stroke.isDefined).last.points)
     high.0 - low.0
-  assertNear(long(raw"\scalebar km:100"), 100.0 * perKm, 0.001)
+  assertNear(long(raw"\scalebar[km=100]"), 100.0 * perKm, 0.001)
   assertNear(long(raw"\scalebar"), 200.0 * perKm, 0.001)
   assertEq(placed(raw"\scalebar").texts, ["200 km"])
-  refusesOn(raw"\scalebar km:0", raw"\scalebar: km: is more than 0, not 0")
+  refusesOn(raw"\scalebar[km=0]", raw"\scalebar: km is more than 0, not 0")
 
 @test("the scale bar and the north arrow go where they are told")
 furniturePlaces()
-  val bar = placed(raw"\scalebar at:(50,60)")
+  val bar = placed(raw"\scalebar[at=(50,60)]")
   assertAt(boxOf(bar.shapes.filter(_.stroke.isDefined).last.points).0, 50.0, 57.5)
-  val arrow = placed(raw"\northarrow at:(80,70)").label("N")
+  val arrow = placed(raw"\northarrow[at=(80,70)]").label("N")
   assertNear(arrow.middle.0, 80.0, 0.001)
   assert(arrow.at.1 > 70.0)
 
@@ -251,7 +251,7 @@ frameInside()
 
 @test("the words of a map are commands in its body alone")
 onlyInside()
-  refuses(raw"\use{map}\graticule", "graticule")
+  refuses(raw"\usepackage{map}\graticule", "graticule")
 
 // Files of GeoJSON for the maps here: an area of the whole of the window but its left tenth, with a hole; two lines; and
 // what is no such file. The packages are those of the installation.
@@ -265,6 +265,7 @@ private val geographies = {
   "far.geojson": "{\"type\": \"LineString\", \"coordinates\": [[50,41],[52,43]]}",
   "bad.geojson": "{\"type\": \"Polygon\",\n\"coordinates\": [[2,41],[5,43]]}",
   "ways.geojson": "{\"type\": \"FeatureCollection\", \"features\": [{\"type\": \"Feature\", \"properties\": {\"name\": \"Rhine\", \"name_de\": \"Rhein\"}, \"geometry\": {\"type\": \"LineString\", \"coordinates\": [[2,41],[5,43]]}}, {\"type\": \"Feature\", \"properties\": {\"name\": \"Moselle\", \"name_de\": \"Mosel\"}, \"geometry\": {\"type\": \"LineString\", \"coordinates\": [[3,41],[3,42]]}}]}",
+  "parts.geojson": "{\"type\": \"FeatureCollection\", \"features\": [{\"type\": \"Feature\", \"properties\": {\"local name\": \"Rhine, Lower\"}, \"geometry\": {\"type\": \"LineString\", \"coordinates\": [[2,41],[5,43]]}}, {\"type\": \"Feature\", \"properties\": {\"local name\": \"Rhine, Upper\"}, \"geometry\": {\"type\": \"LineString\", \"coordinates\": [[3,41],[3,42]]}}]}",
 }
 
 private object Geographies: AssetSource
@@ -272,8 +273,8 @@ private object Geographies: AssetSource
     if kind is DataFile then MemoryAssets(geographies).find(kind, name, from)
     else PackageFiles().find(kind, name, from)
 
-private fromFiles(commands: string, options: string = "width:200") -> Run =
-  attempted(s"\\use{map}\\drawmap $window $options {$commands}", assets = Geographies)
+private fromFiles(commands: string, options: string = "width=200") -> Run =
+  attempted(s"\\usepackage{map}\\drawmap[$window, $options]{$commands}", assets = Geographies)
 
 private placedFrom(commands: string) -> Diagram = only(diagramsOf(fromFiles(commands)))
 
@@ -303,12 +304,12 @@ colorsOfFiles()
 
 @test("what is drawn from a file takes a color, a thickness, a fill and a kind of line")
 optionsOfFiles()
-  val made = placedFrom(raw"\land fill:khaki color:navy rule:2pt {lake.geojson}")
+  val made = placedFrom(raw"\land[fill=khaki, color=navy, rule=2pt]{lake.geojson}")
   assertEq(made.fills.last, tone("khaki"))
   assertEq(made.strokes, [tone("navy")])
   assert(made.ops contains PictureOp.SetLineWidth(2.0))
-  assert(placedFrom(raw"\rivers line:dotted {lines.geojson}").dashes)
-  assert(not placedFrom(raw"\borders line:solid {lines.geojson}").dashes)
+  assert(placedFrom(raw"\rivers[line=dotted]{lines.geojson}").dashes)
+  assert(not placedFrom(raw"\borders[line=solid]{lines.geojson}").dashes)
 
 @test("a file with nothing to show is warned of, and one with a fault is an error with its place")
 faultsOfFiles()
@@ -330,30 +331,32 @@ faultsOfFiles()
       "bad.geojson, line 2, column 16: the coordinates of a Polygon are a list of rings, each a list of positions",
     ),
     (raw"\land{none.geojson}", "cannot read file 'none.geojson'"),
-    (raw"\land rule:0 {coast.geojson}", raw"\land: rule: is more than 0, not 0"),
-    (raw"\borders line:wavy {coast.geojson}", raw"\borders: there is no line 'wavy'"),
+    (raw"\land[rule=0]{coast.geojson}", raw"\land: rule is more than 0, not 0"),
+    (raw"\borders[line=wavy]{coast.geojson}", raw"\borders: there is no line 'wavy'"),
   ]
     val message = fromFiles(commands).failure.0
     assert(message contains said, message)
 
-@test("only: draws the features of a file that it names, and by: says by which property")
+@test("only draws the features of a file that it names, and by says by which property")
 chosenOfAFile()
   segments(commands: string) = placedFrom(commands).segments
   val (rhine, moselle) = (
     placed(raw"\route{2 41 5 43}").segments,
     placed(raw"\route{3 41 3 42}").segments,
   )
-  assertEq(segments(raw"\rivers only:{Rhine} {ways.geojson}"), rhine)
-  assertEq(segments(raw"\borders by:{name_de} only:{Mosel} {ways.geojson}"), moselle)
-  assertEq(segments(raw"\rivers only:{\seq{Moselle Rhine}} {ways.geojson}"), rhine ++ moselle)
+  assertEq(segments(raw"\rivers[only=Rhine]{ways.geojson}"), rhine)
+  assertEq(segments(raw"\borders[by=name_de, only=Mosel]{ways.geojson}"), moselle)
+  assertEq(segments(raw"\rivers[only=\seq{Moselle Rhine}]{ways.geojson}"), rhine ++ moselle)
   assertEq(segments(raw"\rivers{ways.geojson}"), rhine ++ moselle)
+  // a property of several words, and a name with a comma in it
+  assertEq(segments(raw"\rivers[by=local name, only={Rhine, Lower}]{parts.geojson}"), rhine)
   for (commands, said) in [
     (
-      raw"\rivers only:{Rhein} {ways.geojson}",
+      raw"\rivers[only=Rhein]{ways.geojson}",
       "ways.geojson: it has no feature whose name is 'Rhein'; it is the name_de of one, so say by:{name_de}",
     ),
     (
-      raw"\land by:{name} {ways.geojson}",
+      raw"\land[by=name]{ways.geojson}",
       "by: is the property that only: goes by, and there is no only:",
     ),
   ]
@@ -365,19 +368,19 @@ private halos(command: string) -> Vector[Color] = placed(command).shapes
   .filter(shape -> shape.points.length > 4 and shape.stroke.isDefined)
   .flatMap(_.stroke)
 
-@test("a name has a halo in the color of the land, that of a water in the color of water, and halo: says another or none")
+@test("a name has a halo in the color of the land, that of a water in the color of water, and halo says another or none")
 halosOfNames()
   assertEq(halos(raw"\place{5 43}{Ur}").distinct, [tone("#f5f1e6")])
   assertEq(halos(raw"\maplabel{5 43}{Ur}").distinct, [tone("#f5f1e6")])
   assertEq(halos(raw"\mapwater{5 43}{Ur}").distinct, [tone("#d3e4f0")])
-  assertEq(halos(raw"\place halo:navy {5 43}{Ur}").distinct, [tone("navy")])
+  assertEq(halos(raw"\place[halo=navy]{5 43}{Ur}").distinct, [tone("navy")])
   for command in [raw"\place", raw"\maplabel", raw"\mapwater"]
-    assertEq(halos(s"$command halo:off {5 43}{Ur}"), [], command)
+    assertEq(halos(s"$command[halo=off]{5 43}{Ur}"), [], command)
 
 // What `halos` gives for a command on a map with no sea, on a yellow page, with `laid` drawn before it.
 private halosOnPaper(command: string, laid: string = "") -> Vector[Color] =
   diagram(
-    s"\\use{map}\\pagecolor{yellow}\\set mapsea {off}\\drawmap $window width:200 {$laid$command}"
+    s"\\usepackage{map}\\pagecolor{yellow}\\set mapsea {false}\\drawmap[$window, width=200]{$laid$command}"
   ).shapes
     .filter(shape -> shape.points.length > 4 and shape.stroke.isDefined)
     .flatMap(_.stroke)
@@ -393,19 +396,19 @@ halosOnThePage()
     assertEq(halosOnPaper(name, land), [tone("#f5f1e6")], name)
     // a region of a color of its own is laid thinly over what is there
     assertEq(
-      halosOnPaper(name, raw"\region fill:khaki {1 41 9 41 9 45 1 45}"),
+      halosOnPaper(name, raw"\region[fill=khaki]{1 41 9 41 9 45 1 45}"),
       [tone("yellow")],
       name,
     )
   assertEq(halosOnPaper(raw"\mapwater{5 43}{Ur}"), [tone("yellow")])
   assertEq(halosOnPaper(raw"\mapwater{5 43}{Ur}", land), [tone("yellow")])
-  assertEq(halosOnPaper(raw"\place halo:navy {5 43}{Ur}"), [tone("navy")])
-  assertEq(halosOnPaper(raw"\def maphalocolor {navy}\place{5 43}{Ur}"), [tone("navy")])
+  assertEq(halosOnPaper(raw"\place[halo=navy]{5 43}{Ur}"), [tone("navy")])
+  assertEq(halosOnPaper(raw"\renewcommand{\maphalocolor}{navy}\place{5 43}{Ur}"), [tone("navy")])
 
 @test("a name on a lake from a file has a halo in the color of water without a sea too")
 haloOnLake()
   val made = attempted(
-    s"\\use{map}\\set mapsea {off}\\drawmap $window width:200 {\\lakes{coast.geojson}\\mapwater{5 43}{Ur}\\place{5 43}{Ur}}",
+    s"\\usepackage{map}\\set mapsea {false}\\drawmap[$window, width=200]{\\lakes{coast.geojson}\\mapwater{5 43}{Ur}\\place{5 43}{Ur}}",
     assets = Geographies,
   )
   val found = only(diagramsOf(made)).shapes
