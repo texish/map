@@ -222,7 +222,7 @@ A file has nothing in the window:
 ```
 
 ```text
-\land: cape.geojson has nothing in the map (line 1, column 53):
+\land: cape.geojson has nothing in the map (line 1, column 57):
 ```
 
 No feature has the name that is asked for:
@@ -232,7 +232,7 @@ No feature has the name that is asked for:
 ```
 
 ```text
-\readgeojson: islands.geojson: it has no feature whose name is 'Westlnd'; did you mean 'Westland'? (line 1, column 51):
+\readgeojson: islands.geojson: it has no feature whose name is 'Westlnd'; did you mean 'Westland'? (line 1, column 55):
 ```
 
 If the name is another property of a feature, the message says which, for `by`.

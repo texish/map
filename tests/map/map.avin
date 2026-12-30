@@ -78,7 +78,8 @@ mapScale()
 
 @test("a map wider than the line is warned of")
 tooWideMap()
-  val found = attempted(s"\\usepackage{map}\\hsize = 300pt\\drawmap[$window, width=320]{}\\par").warnings
+  val found =
+    attempted(s"\\usepackage{map}\\hsize = 300pt\\drawmap[$window, width=320]{}\\par").warnings
   assertEq(found.length, 1, found.toString)
   assert(found(0) contains "a picture 320.00pt wide does not fit the 300.00pt measure", found(0))
   assertEq(mapWarnings(""), [])
@@ -180,8 +181,12 @@ outside()
 
 @test("the window needs four numbers, the lower of each two first")
 badWindow()
-  tried(options: string, message: string) = refuses(s"\\usepackage{map}\\drawmap[$options]{}", message)
-  tried("west=0, south=40, east=10", raw"\drawmap: there is no north, and the window needs all four")
+  tried(options: string, message: string) =
+    refuses(s"\\usepackage{map}\\drawmap[$options]{}", message)
+  tried(
+    "west=0, south=40, east=10",
+    raw"\drawmap: there is no north, and the window needs all four",
+  )
   tried("west=a, south=40, east=10, north=46", raw"\drawmap: west is a number of degrees, not 'a'")
   tried("west=10, south=40, east=0, north=46", raw"\drawmap: west=10 is not less than east=0")
   tried("west=0, south=46, east=10, north=40", raw"\drawmap: south=46 is not less than north=40")
@@ -197,7 +202,10 @@ badWindow()
 seaSetting()
   assertEq(placed("").shapes.length, 1)
   assertEq(diagram(s"\\usepackage{map}\\set mapsea {false}\\drawmap[$window]{}").shapes.length, 0)
-  refuses(s"\\usepackage{map}\\set mapsea {no}\\drawmap[$window]{}", "mapsea is true or false, not 'no'")
+  refuses(
+    s"\\usepackage{map}\\set mapsea {no}\\drawmap[$window]{}",
+    "mapsea is true or false, not 'no'",
+  )
 
 @test("a route has the colour, the thickness and the kind of line that it is given")
 routeOptions()
@@ -379,9 +387,7 @@ halosOfNames()
 
 // What `halos` gives for a command on a map with no sea, on a yellow page, with `laid` drawn before it.
 private halosOnPaper(command: string, laid: string = "") -> Vector[Color] =
-  diagram(
-    s"\\usepackage{map}\\pagecolor{yellow}\\set mapsea {false}\\drawmap[$window, width=200]{$laid$command}"
-  ).shapes
+  diagram(s"\\usepackage{map}\\pagecolor{yellow}\\set mapsea {false}\\drawmap[$window, width=200]{$laid$command}").shapes
     .filter(shape -> shape.points.length > 4 and shape.stroke.isDefined)
     .flatMap(_.stroke)
     .distinct

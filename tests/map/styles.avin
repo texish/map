@@ -14,7 +14,9 @@ private val atlas = Sample(
 @test("the name of a water is in the italics of the labels")
 waterItalics()
   assertEq(wordsOf(atlas.with("")).find(_.text == "Sea").get.files, ["lmroman10-italic.otf"])
-  val named = wordsOf(atlas.with(raw"\renewcommand{\maplabelstyle}{\normalfont\fontspec{EB Garamond}\fontsize{9}}"))
+  val named = wordsOf(
+    atlas.with(raw"\renewcommand{\maplabelstyle}{\normalfont\fontspec{EB Garamond}\fontsize{9}}")
+  )
   assertEq(named.find(_.text == "Sea").get.files, ["EBGaramond-Italic.ttf"])
 
 @test("land is the colour of a region that is given none")
@@ -43,5 +45,7 @@ regionOpacity()
 @test("the scale bar of a map has a space before its unit")
 unitOfScale()
   val made =
-    drawing(raw"\usepackage{map}\drawmap[west=33, south=31, east=36, north=33]{\scalebar\northarrow}")
+    drawing(
+      raw"\usepackage{map}\drawmap[west=33, south=31, east=36, north=33]{\scalebar\northarrow}"
+    )
   assertEq(made.texts, ["50 km", "N"])
