@@ -361,11 +361,11 @@ chosenOfAFile()
   for (commands, said) in [
     (
       raw"\rivers[only=Rhein]{ways.geojson}",
-      "ways.geojson: it has no feature whose name is 'Rhein'; it is the name_de of one, so say by:{name_de}",
+      "ways.geojson: it has no feature whose name is 'Rhein'; it is the name_de of one, so say by=name_de",
     ),
     (
       raw"\land[by=name]{ways.geojson}",
-      "by: is the property that only: goes by, and there is no only:",
+      "by is the property that only goes by, and there is no only",
     ),
   ]
     val message = fromFiles(commands).failure.0
