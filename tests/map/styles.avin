@@ -13,7 +13,7 @@ private val atlas = Sample(
 
 @test("the name of a water is in the italics of the labels")
 waterItalics()
-  assertEq(wordsOf(atlas.with("")).find(_.text == "Sea").get.files, ["lmroman10-italic.otf"])
+  assertEq(wordsOf(atlas.with("")).find(_.text == "Sea").get.files, ["lmroman9-italic.otf"])
   val named = wordsOf(
     atlas.with(raw"\renewcommand{\maplabelstyle}{\normalfont\fontspec{EB Garamond}\fontsize{9}}")
   )
