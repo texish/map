@@ -69,7 +69,7 @@ mapOwnSize()
 mapScale()
   wide(options: string) -> string =
     attempted(
-      s"\\usepackage{map}\\setbox b \\hbox{\\drawmap[$window, $options]{}}\\set wide {\\wd b}"
+      s"\\usepackage{map}\\setbox other \\hbox{\\drawmap[$window, $options]{}}\\set wide {\\wd other}"
     ).sound.value("wide").toString
   assertEq(wide("width=200"), "200pt")
   assertEq(wide("width=200, scale=0.5"), "200pt")
